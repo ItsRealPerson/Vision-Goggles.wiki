@@ -782,5 +782,5 @@ public final class VehicleHeadlightsExample {
 }
 ```
 
-> **Note on shader spotlight limit and shadow priority:** Vision Goggles' spotlight shader supports up to **16 simultaneous spotlights** per frame (`FlashlightUniforms.GLSL_MAX = 16`, shared across the player's flashlight, other players, IR beams, and `emitCustomSpot`), and shadow/slot priority follows emission order. Always sort vehicles by distance to the camera and cap the search radius so the closest vehicles (2 spotlights per vehicle = up to 8 vehicles when no other flashlights are active) keep lighting and shadow priority.
+> **Note on dynamic `RGBA32F` pipeline and spotlight budgets:** Vision Goggles' dynamic lighting pipeline uses a `GL_RGBA32F` data texture (`6 × N` pixels on `GL_TEXTURE14`) with power-of-2 dynamic capacity and automatic distance prioritization (`FlashlightVisibility.maxActiveLights = 64` by default, shared across the player's flashlight, other players, IR beams, and `emitCustomSpot`), with up to **6 volumetric beams** and **4 real-time shadow-casting spotlights** (2×2 atlas). Sorting vehicles by distance to the camera and capping the search radius remains good practice to minimize CPU work and ensure shadow/volumetric priority in dense scenes.
 
