@@ -683,3 +683,104 @@ public final class CustomHudOverlayExample {
     }
 }
 ```
+
+### 6.10. Vehicle Headlights (2 Simultaneous Spotlights — Left and Right)
+
+Register a per-frame emitter via `VisionGogglesClientAPI.registerFrameLightEmitter(partialTick -> ...)` and call `VisionGogglesClientAPI.emitCustomSpot(...)` twice per vehicle (left and right headlights). Positions are interpolated with `entity.getPosition(partialTick)` and converted to camera-relative space (`worldPos - camPos`), with both beams pitched slightly downward to illuminate the road in a warm/xenon tint.
+
+```java
+package com.example.myaddon.client;
+
+import dev.itsrealperson.vision_goggles.api.VisionGogglesClientAPI;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+
+import java.util.Comparator;
+import java.util.List;
+
+public final class VehicleHeadlightsExample {
+
+    // Warm white / xenon tint (linear RGB)
+    private static final Vector3f HEADLIGHT_COLOR = new Vector3f(1.0f, 0.94f, 0.82f);
+    // coneInner = cos(outer penumbra 34°), coneOuter = cos(inner core 16°)
+    private static final float CONE_INNER = (float) Math.cos(Math.toRadians(34.0));
+    private static final float CONE_OUTER = (float) Math.cos(Math.toRadians(16.0));
+    private static final float RANGE = 42.0f;
+    private static final float INTENSITY = 1.35f;
+    private static final double MAX_SEARCH_RADIUS = 64.0;
+
+    public static void register() {
+        VisionGogglesClientAPI.registerFrameLightEmitter(VehicleHeadlightsExample::emitNearbyVehicleHeadlights);
+    }
+
+    private static void emitNearbyVehicleHeadlights(float partialTick) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.gameRenderer == null || mc.gameRenderer.getMainCamera() == null) {
+            return;
+        }
+
+        Vec3 camPos = mc.gameRenderer.getMainCamera().getPosition();
+        AABB searchBox = new AABB(camPos, camPos).inflate(MAX_SEARCH_RADIUS);
+
+        // Replace `MyVehicleEntity` with your vehicle base class and filter for enabled headlights
+        List<Entity> vehicles = mc.level.getEntities((Entity) null, searchBox,
+                e -> isVehicleWithHeadlightsOn(e));
+
+        // Sort by distance to camera so the closest vehicles get priority
+        vehicles.sort(Comparator.comparingDouble(e -> e.distanceToSqr(camPos)));
+
+        for (Entity vehicle : vehicles) {
+            Vec3 center = vehicle.getPosition(partialTick);
+            float yRot = vehicle.getViewYRot(partialTick);
+            float xRot = Mth.lerp(partialTick, vehicle.xRotO, vehicle.getXRot());
+
+            float yawRad = yRot * Mth.DEG_TO_RAD;
+            Vec3 forward = Vec3.directionFromRotation(xRot, yRot).normalize();
+            Vec3 right = new Vec3(-Mth.cos(yawRad), 0.0, -Mth.sin(yawRad));
+            Vec3 up = new Vec3(0.0, 1.0, 0.0);
+
+            // Left headlight: center + forward * 1.8 - right * 0.65 + up * 0.9
+            Vec3 leftWorld = center
+                    .add(forward.scale(1.8))
+                    .subtract(right.scale(0.65))
+                    .add(up.scale(0.9));
+
+            // Right headlight: center + forward * 1.8 + right * 0.65 + up * 0.9
+            Vec3 rightWorld = center
+                    .add(forward.scale(1.8))
+                    .add(right.scale(0.65))
+                    .add(up.scale(0.9));
+
+            // Slightly pitched downward (+6° pitch) to illuminate the road ahead
+            Vec3 beamVec = Vec3.directionFromRotation(xRot + 6.0f, yRot).normalize();
+            Vector3f beamDir = new Vector3f((float) beamVec.x, (float) beamVec.y, (float) beamVec.z);
+
+            Vector3f leftRel = new Vector3f(
+                    (float) (leftWorld.x - camPos.x),
+                    (float) (leftWorld.y - camPos.y),
+                    (float) (leftWorld.z - camPos.z)
+            );
+            Vector3f rightRel = new Vector3f(
+                    (float) (rightWorld.x - camPos.x),
+                    (float) (rightWorld.y - camPos.y),
+                    (float) (rightWorld.z - camPos.z)
+            );
+
+            VisionGogglesClientAPI.emitCustomSpot(leftRel, beamDir, HEADLIGHT_COLOR, CONE_INNER, CONE_OUTER, RANGE, INTENSITY);
+            VisionGogglesClientAPI.emitCustomSpot(rightRel, beamDir, HEADLIGHT_COLOR, CONE_INNER, CONE_OUTER, RANGE, INTENSITY);
+        }
+    }
+
+    private static boolean isVehicleWithHeadlightsOn(Entity entity) {
+        // Example: return entity instanceof MyVehicleEntity v && v.areHeadlightsEnabled();
+        return false;
+    }
+}
+```
+
+> **Note on shader spotlight limit and shadow priority:** Vision Goggles' spotlight shader supports up to **16 simultaneous spotlights** per frame (`FlashlightUniforms.GLSL_MAX = 16`, shared across the player's flashlight, other players, IR beams, and `emitCustomSpot`), and shadow/slot priority follows emission order. Always sort vehicles by distance to the camera and cap the search radius so the closest vehicles (2 spotlights per vehicle = up to 8 vehicles when no other flashlights are active) keep lighting and shadow priority.
+
