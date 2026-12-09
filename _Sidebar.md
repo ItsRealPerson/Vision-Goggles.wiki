@@ -1,4 +1,7 @@
-### Vision Goggles Wiki
-
+### English
 - [[Home]]
-- [[API|Vision Goggles API v2.0.0]]
+- [[API Reference (EN)|API-EN]]
+
+### Español
+- [[Inicio|Home]]
+- [[Referencia de API (ES)|API]]

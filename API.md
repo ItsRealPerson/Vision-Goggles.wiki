@@ -1,3 +1,5 @@
+🌐 **Español** | [English](API-EN)
+
 # Vision Goggles — Documentación Oficial de la API (v2.0.0)
 
 Guía de referencia técnica y práctica para creadores de addons y mods satélites compatibles con **Vision Goggles** (Minecraft 1.20.1, Architectury Forge & Fabric, Java 17).
