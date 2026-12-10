@@ -20,10 +20,17 @@ On first launch, Vision Goggles automatically extracts a step-by-step guide (`00
 ### In-Game Commands
 | Command | Permission | Description |
 | :--- | :--- | :--- |
-| `/vg reload` | OP (Level 2) | Reloads all `.lua` files from `config/vision_goggles/modules/` live without restarting Minecraft. |
+| `/vg reload` | OP (Level 2) | Reloads all `.lua` files from `config/vision_goggles/modules/` live and broadcasts them to all connected players. |
+| `/vg upload <file.lua>` | OP (Level 2, Client) | Uploads a local `.lua` script (with tab-completion, max 64 KB) to the server, validates it in the sandbox, saves, reloads, and syncs to all players. |
 | `/vg list` | Any | Lists all loaded Lua modules, their types, and resource IDs. |
 | `/vg folder` | Client only | Opens `config/vision_goggles/modules/` in your OS file explorer. |
 | `/vg` or `/vg gui` | Any | Opens the in-game Lua Script Viewer GUI. |
+
+### Authoritative Multiplayer Synchronization
+In multiplayer, **the server is authoritative** over active Lua scripts:
+- On player join (and after `/vg reload` or `/vg upload`), the server sends its scripts GZIP-compressed (`SyncLuaScriptsPacket`, bounded to 2 MB uncompressed total and 64 KB per script to prevent zip-bombs).
+- Clients replace active modules **in memory only** without overwriting their local folder; local `.lua` scripts added by non-admin players **will not run** on the server. On disconnect, the client automatically restores its local scripts for singleplayer.
+- Admins (OP level 2+) can push scripts from their client using `/vg upload <file.lua>`. The server enforces OP 2+ permissions, strict filename sanitization (`^[a-zA-Z0-9][a-zA-Z0-9._-]{0,60}\.lua$`, anti path-traversal), a 64 KB size cap, and sandboxed Lua syntax validation before saving and broadcasting to all connected players.
 
 ### Installing a Script on Goggles
 A Lua module only executes when:

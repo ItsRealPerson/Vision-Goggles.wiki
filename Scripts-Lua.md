@@ -20,10 +20,17 @@ En el primer inicio, Vision Goggles genera automáticamente la guía paso a paso
 ### Comandos en el Juego
 | Comando | Permiso | Descripción |
 | :--- | :--- | :--- |
-| `/vg reload` | OP (Nivel 2) | Recarga todos los archivos `.lua` de `config/vision_goggles/modules/` en caliente sin reiniciar Minecraft. |
+| `/vg reload` | OP (Nivel 2) | Recarga todos los archivos `.lua` de `config/vision_goggles/modules/` en caliente y sincroniza los scripts con todos los jugadores conectados. |
+| `/vg upload <archivo.lua>` | OP (Nivel 2, Cliente) | Sube un script `.lua` local (con autocompletado, máx. 64 KB) al servidor, lo valida en sandbox, lo guarda, recarga y sincroniza con todos los jugadores. |
 | `/vg list` | Cualquiera | Lista todos los módulos Lua cargados, sus tipos y sus IDs. |
 | `/vg folder` | Solo cliente | Abre `config/vision_goggles/modules/` en el explorador de archivos del sistema. |
 | `/vg` o `/vg gui` | Cualquiera | Abre la interfaz gráfica del visor de scripts Lua. |
+
+### Sincronización Autoritativa en Multijugador
+En servidores multijugador, **el servidor es autoritativo** sobre los scripts Lua activos:
+- Al conectarse un jugador (y tras `/vg reload` o `/vg upload`), el servidor envía sus scripts comprimidos con GZIP (`SyncLuaScriptsPacket`, con límite anti zip-bomb de 2 MB totales y 64 KB por script).
+- El cliente reemplaza sus módulos activos **solo en memoria** sin sobrescribir su carpeta local; cualquier `.lua` colocado localmente por un jugador sin permisos **no se ejecuta** en el servidor. Al desconectarse, el cliente restaura automáticamente sus scripts locales para un jugador.
+- Los administradores (OP nivel 2+) pueden subir scripts desde su cliente con `/vg upload <archivo.lua>`. El servidor valida permisos, sanitización estricta de nombre (`^[a-zA-Z0-9][a-zA-Z0-9._-]{0,60}\.lua$`, anti path-traversal), límite de 64 KB y compilación en sandbox antes de guardar y propagar a todos los jugadores.
 
 ### Instalación en las Gafas
 Un módulo Lua solo se ejecuta cuando:
