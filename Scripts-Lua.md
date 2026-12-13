@@ -30,6 +30,7 @@ En el primer inicio, Vision Goggles genera automáticamente la guía paso a paso
 En servidores multijugador, **el servidor es autoritativo** sobre los scripts Lua activos:
 - Al conectarse un jugador (y tras `/vg reload` o `/vg upload`), el servidor envía sus scripts comprimidos con GZIP (`SyncLuaScriptsPacket`, con límite anti zip-bomb de 2 MB totales y 64 KB por script).
 - El cliente reemplaza sus módulos activos **solo en memoria** sin sobrescribir su carpeta local; cualquier `.lua` colocado localmente por un jugador sin permisos **no se ejecuta** en el servidor. Al desconectarse, el cliente restaura automáticamente sus scripts locales para un jugador.
+- **Consentimiento del cliente (`acceptServerLuaScripts`)**: La opción cliente `acceptServerLuaScripts` (en `config/vision_goggles_client.json`, por defecto `true`) permite rechazar los scripts Lua enviados por servidores remotos cuando se establece en `false`.
 - Los administradores (OP nivel 2+) pueden subir scripts desde su cliente con `/vg upload <archivo.lua>`. El servidor valida permisos, sanitización estricta de nombre (`^[a-zA-Z0-9][a-zA-Z0-9._-]{0,60}\.lua$`, anti path-traversal), límite de 64 KB y compilación en sandbox antes de guardar y propagar a todos los jugadores.
 
 ### Instalación en las Gafas
@@ -84,9 +85,13 @@ Para mantener Minecraft seguro y fluido, `LuaScriptEngine` aplica restricciones 
 
 - **Cuota de Instrucciones:** Cada carga de script y cada ejecución de callback tiene un límite de **`100,000` instrucciones de la VM Lua** (`SandboxedDebugLib.MAX_INSTRUCTIONS`). Superarlo lanza `ScriptQuotaExceededError` para evitar bucles infinitos o congelamientos.
 - **Límite de Comandos HUD:** Máximo **`1,000` comandos de dibujo por frame** (`LuaHudCanvas.MAX_FRAME_COMMANDS`) entre todos los scripts activos.
-- **Globales Deshabilitados:** `luajava`, `package`, `require`, `io`, `loadfile`, `dofile`, `load`, `loadstring` y `debug` se anulan (`nil`).
+- **Globales y Funciones Deshabilitados:** `luajava`, `package`, `require`, `io`, `loadfile`, `dofile`, `load`, `loadstring`, `debug`, `coroutine`, `collectgarbage` y `string.dump` se anulan (`nil`).
 - **Tabla `os` Segura:** Solo se exponen `os.clock`, `os.time`, `os.difftime` y `os.date`.
-- **`string.format` Parcheado:** El `string.format` original de LuaJ 3.0.1 ignora la precisión decimal (ej. `%.0f`). Vision Goggles lo reemplaza con un formateador `Locale.ROOT` para que `%.0f`, `%.1f`, `%02d`, etc. funcionen con precisión exacta.
+- **Límites de Patrones y Cadenas (anti-ReDoS / anti-OOM):**
+  - `string.find` / `match` / `gmatch` / `gsub`: sujeto máximo **`128` caracteres** (`MAX_PATTERN_SUBJECT = 128`), patrón máximo **`32` caracteres** (`MAX_PATTERN_LENGTH = 32`), y máximo **`2` cuantificadores** por patrón (`MAX_PATTERN_QUANTIFIERS = 2`; por ejemplo, patrones complejos con múltiples cuantificadores como `(%d+)-(%d+)` son rechazados).
+  - `string.rep`: salida máxima de **`64 KB`**.
+- **`string.format` Parcheado y Acotado:** El `string.format` original de LuaJ 3.0.1 ignora la precisión decimal (ej. `%.0f`). Vision Goggles lo reemplaza con un formateador `Locale.ROOT` para que `%.0f`, `%.1f`, `%02d`, etc. funcionen con precisión exacta, con ancho y precisión acotados a **`<= 99`**.
+- **Consentimiento en Multijugador (`acceptServerLuaScripts`):** Los clientes pueden desactivar la ejecución de scripts enviados por servidores remotos poniendo `acceptServerLuaScripts = false` en la configuración cliente.
 - **Limitación de Logs de Error:** Los errores en tiempo de ejecución dentro de callbacks se registran en `latest.log` como máximo una vez cada 5 segundos por módulo.
 
 ---
@@ -169,7 +174,7 @@ Todos los colores aceptan cadenas hexadecimales `#RRGGBB` (opaco) o `#AARRGGBB` 
 - **`sound.playBeep([pitch])`** — Reproduce el pitido táctico de Vision Goggles.
 - **`sound.playAlert()`** — Reproduce una alerta sonora aguda.
 - **`sound.playClick()`** — Reproduce un clic de interfaz.
-- **`goggles.getMaxModules(type)` / `goggles.setMaxModules(type, count)`** — Consulta o modifica las ranuras máximas (`type` = `"modular"` o `"pro"`).
+- **`goggles.getMaxModules(type)` / `goggles.setMaxModules(type, count)`** — Consulta o modifica las ranuras máximas (`type` = `"modular"` o `"pro"`). `setMaxModules` aplica el cambio **solo en memoria** fuera de modo autoritativo (no invoca `ModConfig.save()`).
 - **`uniforms` (en `onUpdateUniforms(player, uniforms)`)**:
   - `uniforms.setFloat(name, val)`
   - `uniforms.setVec2(name, x, y)`

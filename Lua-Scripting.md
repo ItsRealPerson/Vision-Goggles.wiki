@@ -30,6 +30,7 @@ On first launch, Vision Goggles automatically extracts a step-by-step guide (`00
 In multiplayer, **the server is authoritative** over active Lua scripts:
 - On player join (and after `/vg reload` or `/vg upload`), the server sends its scripts GZIP-compressed (`SyncLuaScriptsPacket`, bounded to 2 MB uncompressed total and 64 KB per script to prevent zip-bombs).
 - Clients replace active modules **in memory only** without overwriting their local folder; local `.lua` scripts added by non-admin players **will not run** on the server. On disconnect, the client automatically restores its local scripts for singleplayer.
+- **Client Consent (`acceptServerLuaScripts`):** The client config option `acceptServerLuaScripts` (in `config/vision_goggles_client.json`, default `true`) allows players to opt out of executing Lua scripts synced from remote servers by setting it to `false`.
 - Admins (OP level 2+) can push scripts from their client using `/vg upload <file.lua>`. The server enforces OP 2+ permissions, strict filename sanitization (`^[a-zA-Z0-9][a-zA-Z0-9._-]{0,60}\.lua$`, anti path-traversal), a 64 KB size cap, and sandboxed Lua syntax validation before saving and broadcasting to all connected players.
 
 ### Installing a Script on Goggles
@@ -84,9 +85,13 @@ To keep Minecraft safe and responsive, `LuaScriptEngine` enforces strict sandbox
 
 - **Instruction Quota:** Every script load and every callback invocation is capped at **`100,000` Lua VM instructions** (`SandboxedDebugLib.MAX_INSTRUCTIONS`). Exceeding this throws `ScriptQuotaExceededError` to prevent infinite loops or client freezes.
 - **HUD Draw Command Cap:** Up to **`1,000` draw commands per frame** (`LuaHudCanvas.MAX_FRAME_COMMANDS`) across all active scripts.
-- **Disabled Globals:** `luajava`, `package`, `require`, `io`, `loadfile`, `dofile`, `load`, `loadstring`, and `debug` are set to `nil`.
+- **Disabled Globals & Functions:** `luajava`, `package`, `require`, `io`, `loadfile`, `dofile`, `load`, `loadstring`, `debug`, `coroutine`, `collectgarbage`, and `string.dump` are set to `nil`.
 - **Safe `os` Table:** Only `os.clock`, `os.time`, `os.difftime`, and `os.date` are exposed.
-- **Patched `string.format`:** LuaJ 3.0.1's default `string.format` ignores floating-point precision (e.g. `%.0f`). Vision Goggles patches `string.format` with a `Locale.ROOT` formatter so `%.0f`, `%.1f`, `%02d`, etc. work accurately.
+- **Pattern & String Limits (anti-ReDoS / anti-OOM):**
+  - `string.find` / `match` / `gmatch` / `gsub`: subject length capped at **`128` chars** (`MAX_PATTERN_SUBJECT = 128`), pattern length capped at **`32` chars** (`MAX_PATTERN_LENGTH = 32`), and at most **`2` quantifiers** per pattern (`MAX_PATTERN_QUANTIFIERS = 2` — e.g. multi-quantifier patterns like `(%d+)-(%d+)` are rejected).
+  - `string.rep`: output capped at **`64 KB`**.
+- **Patched & Bounded `string.format`:** LuaJ 3.0.1's default `string.format` ignores floating-point precision (e.g. `%.0f`). Vision Goggles patches `string.format` with a `Locale.ROOT` formatter so `%.0f`, `%.1f`, `%02d`, etc. work accurately, with width and precision capped at **`<= 99`**.
+- **Multiplayer Opt-In (`acceptServerLuaScripts`):** Clients can disable execution of server-synced Lua scripts by setting `acceptServerLuaScripts = false` in their client config.
 - **Error Throttling:** Runtime errors inside callbacks are logged to `latest.log` at most once every 5 seconds per module.
 
 ---
@@ -169,7 +174,7 @@ All colors accept `#RRGGBB` (opaque) or `#AARRGGBB` (with alpha) hex strings.
 - **`sound.playBeep([pitch])`** — Plays the Vision Goggles tactical blip sound.
 - **`sound.playAlert()`** — Plays a high-pitched alert chime.
 - **`sound.playClick()`** — Plays a UI click sound.
-- **`goggles.getMaxModules(type)` / `goggles.setMaxModules(type, count)`** — Reads or updates max module slots (`type` = `"modular"` or `"pro"`).
+- **`goggles.getMaxModules(type)` / `goggles.setMaxModules(type, count)`** — Reads or updates max module slots (`type` = `"modular"` or `"pro"`). `setMaxModules` applies **in-memory only** outside authoritative mode (never calls `ModConfig.save()`).
 - **`uniforms` (in `onUpdateUniforms(player, uniforms)`)**:
   - `uniforms.setFloat(name, val)`
   - `uniforms.setVec2(name, x, y)`
