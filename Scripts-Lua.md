@@ -4,6 +4,13 @@
 
 **Vision Goggles** integra un motor **LuaJ 3.0.1** en sandbox (`LuaScriptEngine`) que permite a jugadores, creadores de modpacks y desarrolladores de addons programar superposiciones HUD, radares AR de entidades, controladores de uniforms para shaders y paletas térmicas personalizadas en archivos `.lua`, sin necesidad de compilar Java.
 
+### Índice Rápido
+1. [Crear, Instalar y Recargar Scripts](#1-crear-instalar-y-recargar-scripts) (incluye flujo **`/vg upload` en Servidor**)
+2. [Estructura del Módulo y Callbacks](#2-estructura-del-módulo-y-metadatos)
+3. [Límites de Cuota y Sandbox](#3-límites-de-cuota-y-sandbox)
+4. [Referencia Completa de la API Lua](#4-referencia-completa-de-la-api-lua) (`hud`, `world`, `player`, `sound`, `goggles`, `uniforms`)
+5. [Ejemplos Listos para Copiar y Pegar](#5-ejemplos-listos-para-copiar-y-pegar) (HUD Mínimo, Marcadores AR `worldToScreen`, Filtro por Modo Térmico, Puente Java)
+
 ---
 
 ## 1. Crear, Instalar y Recargar Scripts
@@ -32,6 +39,17 @@ En servidores multijugador, **el servidor es autoritativo** sobre los scripts Lu
 - El cliente reemplaza sus módulos activos **solo en memoria** sin sobrescribir su carpeta local; cualquier `.lua` colocado localmente por un jugador sin permisos **no se ejecuta** en el servidor. Al desconectarse, el cliente restaura automáticamente sus scripts locales para un jugador.
 - **Consentimiento del cliente (`acceptServerLuaScripts`)**: La opción cliente `acceptServerLuaScripts` (en `config/vision_goggles_client.json`, por defecto `true`) permite rechazar los scripts Lua enviados por servidores remotos cuando se establece en `false`.
 - Los administradores (OP nivel 2+) pueden subir scripts desde su cliente con `/vg upload <archivo.lua>`. El servidor valida permisos, sanitización estricta de nombre (`^[a-zA-Z0-9][a-zA-Z0-9._-]{0,60}\.lua$`, anti path-traversal), límite de 64 KB y compilación en sandbox antes de guardar y propagar a todos los jugadores.
+
+### Paso a Paso: Subir y Sincronizar un Script en Servidor Multijugador (`/vg upload`)
+1. Ejecuta `/vg folder` dentro del juego para abrir tu carpeta local `config/vision_goggles/modules/`.
+2. Crea un archivo nuevo (ej. `mi_hud_tactico.lua`, <= 64 KB, nombre acorde a `^[a-zA-Z0-9][a-zA-Z0-9._-]{0,60}\.lua$`) e incluye `-- [CUSTOM]` al principio.
+3. Como administrador (**OP Nivel 2+**), ejecuta:
+   ```text
+   /vg upload mi_hud_tactico.lua
+   ```
+   El servidor valida permisos, nombre de archivo, tamaño y sintaxis en el sandbox Lua, lo guarda en su carpeta `config/vision_goggles/modules/`, recarga y propaga el paquete comprimido con GZIP (`SyncLuaScriptsPacket`) a todos los jugadores conectados.
+4. Verifica con `/vg list` que el ID de tu módulo aparece registrado en el servidor.
+5. Graba un **Script de Instalación** con ese ID en un **Módulo Programable** usando la **Estación de Modificación** e instálalo en unas Gafas Modulares o Pro Modulares.
 
 ### Instalación en las Gafas
 Un módulo Lua solo se ejecuta cuando:
@@ -185,13 +203,25 @@ Todos los colores aceptan cadenas hexadecimales `#RRGGBB` (opaco) o `#AARRGGBB` 
 
 ## 5. Ejemplos Listos para Copiar y Pegar
 
-### Ejemplo 1: HUD de Brújula y Batería
+### Ejemplo 1: HUD Táctico Mínimo (Brújula, Batería y Alerta de Batería Baja)
 ```lua
 -- [CUSTOM]
+local avisoBateriaBaja = false
+
 module = {
     id = "vision_goggles:compass_battery_hud",
     name = "HUD Brújula y Batería",
     type = "HUD",
+
+    onTick = function(player, batteryPct)
+        if batteryPct < 0.15 and not avisoBateriaBaja then
+            avisoBateriaBaja = true
+            sound.playAlert()
+            hud.showAlert("BATERÍA BAJA (< 15%)", "#FF3333", 2.5)
+        elseif batteryPct >= 0.20 then
+            avisoBateriaBaja = false
+        end
+    end,
 
     onRenderHud = function(hud)
         local w = hud.getWidth()

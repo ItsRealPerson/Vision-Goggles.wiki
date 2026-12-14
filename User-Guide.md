@@ -6,6 +6,9 @@ Welcome to the complete player guide for **Vision Goggles v2.0.0** for Minecraft
 
 > **In-Game Reference:** You can craft the **Tactical Field Manual** (`Book + Glass Pane + Iron Nugget`) at any time to browse all goggles, modules, flashlight modes, and controls directly in-game in 16 languages.
 
+### Quick Navigation
+1. [Installation & Requirements](#1-installation--requirements) · 2. [Goggles Family](#2-goggles-family) · 3. [Modules](#3-modules-10-active-hardware--utility-modules) · 4. [Tactical Flashlight](#4-tactical-flashlight--beam-modes) · 5. [Modification Station](#5-modification-station-3d-workbench) · 6. [Batteries](#6-batteries--power-management) · 7. [Controls](#7-controls--keybinds) · 8. [Compatibility](#8-compatibility-sodium-embeddium-xenon-iris--oculus) · 9. [Configuration](#9-configuration) · 10. [In-Game Workflows & `/vglights` Presets](#10-in-game-workflows--vglights-presets)
+
 ---
 
 ## 1. Installation & Requirements
@@ -130,3 +133,27 @@ Configuration is split into **Client Visuals** (local) and **Server Balance** (s
 
 - **Client Config:** NVG phosphor color theme (*Green*, *White*, *Cyan*), coordinates toggle, saturation, oxygen counter, and low-durability warning.
 - **Common / Server Config:** Per-mode battery durations, `batteryDrainMultiplier`, `batteryStandbyDrain`, `batteryExpansionMultiplier`, `solarChargeRate`, `extraBatteryItems`, `gogglesDurability`, `damageTransferRatio`, NVG glare range/intensity, `maxSimultaneousFlashlights`, and `modularMaxModules` (`2`) / `proModularMaxModules` (`4`).
+
+---
+
+## 10. In-Game Workflows & `/vglights` Presets
+
+### Workflow A: First 5 Minutes (Workbench to Pro Modular Loadout)
+1. Craft and place the **Modification Station** (`modification_station`).
+2. Open the **Assemble** tab, pick **Modular Goggles**, **Left-Click** each ingredient card onto the 3D cutting mat, and click **Assemble** (`3.0s` animation).
+3. Switch to the **Modify / Repair** tab and install an **NVG Module** + **Flashlight Module** (or **Zoom Module**).
+4. Hold **Right-Click** to equip the goggles, tap **`N`** to flip the visor down, and hold **`N`** to open the **Tactical Radial Wheel** to switch modes or trigger **Smart Battery Recharge**.
+5. Later, upgrade **Modular Goggles → Pro Modular Goggles** in the Modification Station to unlock **4 module slots** while keeping all installed NBT modules intact.
+
+### Workflow B: Testing & Benchmarking Dynamic Lights (`/vglights`)
+`vision_core` includes the client-side command `/vglights <count> [mode]` (`0` to `128` simultaneous spotlights, up to 24 volumetric cones, 4×4 PCF shadow atlas):
+
+| Command Preset | Visual Pattern | Best For |
+| :--- | :--- | :--- |
+| `/vglights 16 grid` | Overhead color-coded `4×4` spotlight grid | Checking crisp shadows and color separation |
+| `/vglights 12 sweep` | Concentric rotating searchlight towers (`32m` range) | Testing dynamic shadow updates & volumetric cones |
+| `/vglights 24 concert` | Ground-level neon beams crossing overhead | Showcasing volumetric lighting at night |
+| `/vglights 16 convoy` | Orbiting dual-headlight vehicle convoy (`24m` range) | Testing moving vehicle headlight interpolation |
+| `/vglights 12 ring` | Circular perimeter spotlights around the player | Quick 360° lighting check |
+| `/vglights 32 random` | Deterministic scattered spotlights (`12–24m` range) | GPU / Embeddium / Sodium stress testing |
+| `/vglights 0` | Turns off all test spotlights | Resetting the scene immediately |

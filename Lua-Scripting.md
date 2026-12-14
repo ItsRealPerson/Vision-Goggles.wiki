@@ -4,6 +4,13 @@
 
 **Vision Goggles** embeds a sandboxed **LuaJ 3.0.1** runtime (`LuaScriptEngine`) that lets players, modpack authors, and addon developers write custom HUD overlays, AR target trackers, shader uniform controllers, and thermal color palettes in `.lua` files—without compiling Java.
 
+### Quick Navigation
+1. [Creating, Installing & Reloading Scripts](#1-creating-installing--reloading-scripts) (includes **`/vg upload` Multiplayer Flow**)
+2. [Module Structure & Lifecycle Callbacks](#2-module-structure--metadata)
+3. [Sandbox & Quota Limits](#3-sandbox--quota-limits)
+4. [Complete Lua API Reference](#4-complete-lua-api-reference) (`hud`, `world`, `player`, `sound`, `goggles`, `uniforms`)
+5. [Copy-Paste Examples](#5-copy-paste-examples) (Minimal HUD, `worldToScreen` AR Markers, Thermal Mode Filter, Java Bridge)
+
 ---
 
 ## 1. Creating, Installing & Reloading Scripts
@@ -32,6 +39,17 @@ In multiplayer, **the server is authoritative** over active Lua scripts:
 - Clients replace active modules **in memory only** without overwriting their local folder; local `.lua` scripts added by non-admin players **will not run** on the server. On disconnect, the client automatically restores its local scripts for singleplayer.
 - **Client Consent (`acceptServerLuaScripts`):** The client config option `acceptServerLuaScripts` (in `config/vision_goggles_client.json`, default `true`) allows players to opt out of executing Lua scripts synced from remote servers by setting it to `false`.
 - Admins (OP level 2+) can push scripts from their client using `/vg upload <file.lua>`. The server enforces OP 2+ permissions, strict filename sanitization (`^[a-zA-Z0-9][a-zA-Z0-9._-]{0,60}\.lua$`, anti path-traversal), a 64 KB size cap, and sandboxed Lua syntax validation before saving and broadcasting to all connected players.
+
+### Step-by-Step: Uploading & Syncing a Script on a Multiplayer Server (`/vg upload`)
+1. Run `/vg folder` in-game to open your local `config/vision_goggles/modules/` folder.
+2. Create a new file (e.g. `my_tactical_hud.lua`, <= 64 KB, filename matching `^[a-zA-Z0-9][a-zA-Z0-9._-]{0,60}\.lua$`) and include `-- [CUSTOM]` at the top.
+3. As an admin (**OP Level 2+**), run:
+   ```text
+   /vg upload my_tactical_hud.lua
+   ```
+   The server validates permissions, filename, size, and Lua sandbox syntax, saves it into its `config/vision_goggles/modules/` directory, reloads, and broadcasts the GZIP-compressed bundle (`SyncLuaScriptsPacket`) to every connected player.
+4. Verify with `/vg list` that your module ID appears on the server.
+5. Flash an **Installation Script** with that module ID onto a **Programmable Module** in the **Modification Station** and install it into Modular / Pro Modular Goggles.
 
 ### Installing a Script on Goggles
 A Lua module only executes when:
@@ -185,13 +203,25 @@ All colors accept `#RRGGBB` (opaque) or `#AARRGGBB` (with alpha) hex strings.
 
 ## 5. Copy-Paste Examples
 
-### Example 1: Tactical Compass & Battery HUD
+### Example 1: Minimal Tactical HUD (Compass, Battery Bar & Low-Power Alert)
 ```lua
 -- [CUSTOM]
+local warnedLowBat = false
+
 module = {
     id = "vision_goggles:compass_battery_hud",
     name = "Compass & Battery HUD",
     type = "HUD",
+
+    onTick = function(player, batteryPct)
+        if batteryPct < 0.15 and not warnedLowBat then
+            warnedLowBat = true
+            sound.playAlert()
+            hud.showAlert("LOW BATTERY (< 15%)", "#FF3333", 2.5)
+        elseif batteryPct >= 0.20 then
+            warnedLowBat = false
+        end
+    end,
 
     onRenderHud = function(hud)
         local w = hud.getWidth()

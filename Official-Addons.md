@@ -20,7 +20,13 @@ Counter-optics, tactical throwables, thermal stealth, and TaCZ weapon optics pow
 | **Sticky IR Chem-Lights** | 60s NVG-only IR light source; sticks to surfaces at impact height and emits real-time IR illumination. |
 | **Anti-FLIR Thermal Cloak** | Masks heat signature in Thermal Vision (Chestplate or Curios/Accessories Back slot). |
 | **TaCZ Optics & Weapon Light** | Bundled `vision_tactical_ir_pack` (**AN/PVS-30 NVG Scope**, **AN/PAS-13G FLIR Scope**, **SOCOM556-RC2 Anti-Glare Suppressor**) + **`Shift + H`** weapon-light mode cycle. |
-| **In-Game Config (Cloth Config)** | Tune smoke duration, cloud scale, and tactical grenade parameters in-game. |
+| **In-Game Config (Cloth Config)** | Tune smoke duration (`smokeDurationSeconds`, `3–120s`, default `16s`) and cloud scale (`smokeCloudScale`, `0.75–1.50`, default `1.0`) in-game or in `config/vision_tactical_ir_ballistics.json`. |
+
+### Step-by-Step Playbook: IR Smoke + Flashbang + Thermal Combo
+1. **Break Thermal & Visual LOS:** Throw an **IR Smoke Grenade** into a chokepoint. After landing (or after the `5s` mid-air fallback), it expands into a dense ~11–12 block CS2-style curtain that blocks **both** normal sight and **Thermal Vision** (`isOccludedBySmoke`).
+2. **Disorient NVG Defenders:** Toss an **Anti-NVG Flashbang** through windows (`30m` glass-breaking blast). Anyone looking toward the blast with NVG active suffers severe directional glare and blindness.
+3. **Disrupt Electronics or Flank Invisible:** Throw an **EMP Grenade** to trigger progressive electronic short-circuit interference (`setExternalShortCircuitIntensity`) without turning off enemy goggles, or equip the **Anti-FLIR Thermal Cloak** (Chestplate or Curios/Accessories Back slot) to hide your heat signature while flanking.
+4. **TaCZ Night Ops:** Mount the bundled **AN/PVS-30** (NVG) or **AN/PAS-13G** (FLIR) scope + **SOCOM556-RC2** anti-glare suppressor, cycle weapon light modes with **`Shift + H`**, and mark cleared rooms with **Sticky IR Chem-Lights** (`60s` NVG-only light).
 
 ---
 
@@ -37,6 +43,19 @@ Tactical ISR surveillance, remote CCTV networks, Lattice OS AR data-link, and FP
 | **Base Monitor & Multiblock Screens** | Multiblock CCTV screens require a nearby **Base Monitor** station to operate. Base Monitor provides direct RF viewing (`VIEW` / `VER`) for UAVs and UGVs up to **256m** (extendable via **RF Repeater Masts**). |
 | **Autonomous FPV Drones & UGV** | Zero-FPS-loss FPV link (`V`), auto-hover (`H`), thermal optical override, and mechanical thermal exclusion (drones/UGVs emit no biological heat). Payloads: **Recon**, **EMP**, **HE**, **Drop**, and **Net Capture**. |
 | **Tactical Infrastructure** | **Drone Dock Pad** (RTH & recharge), **RF Jammer**, **RF Repeater Mast**, **Drone Case**, and **EagleEye Lattice Lua Bridge**. |
+
+### Step-by-Step Playbook 1: Building a Multiblock CCTV Security Wall
+1. **Place the Base Monitor:** Set down a **Base Tactical Monitor** console in your control room. It holds your 4-digit RF frequency and powers nearby screens.
+2. **Build the Screen Wall:** Place **Tactical Screens** side-by-side on a wall near the Base Monitor—adjacent unlocked screens automatically merge into a single large multiblock screen and auto-configure to the monitor's frequency.
+   - *Tip:* **Shift + Place** creates an isolated `1×1` screen; **Shift + Right-Click** locks/unlocks merging; **Right-Click** cycles the pinned camera feed (up to **16 simultaneous feeds**).
+3. **Pair Tactical Cameras:** Start a **20-second pairing session** from the Base Monitor, then **Right-Click** each placed **Tactical Camera** (wall, floor, or ceiling mount) to bind it to that 4-digit RF frequency (or link a single camera directly with a **Lattice Controller**).
+4. **Repair a Damaged Camera In-Situ:** If an enemy shoots a camera with projectiles or TaCZ gunfire, the monitor displays **`DAMAGED CAMERA`**. Walk up to the damaged camera and **Right-Click** it with an **Iron Ingot**, **Copper Ingot**, or **Redstone** to repair it immediately without breaking or re-pairing it.
+
+### Step-by-Step Playbook 2: Long-Range UAV / UGV Ops (`VIEW` / `VER` up to 256m)
+1. **Deploy & Link:** Deploy a **Tactical Drone (UAV)** or **UGV** (direct handheld link range is **`128m`**).
+2. **Extend to 256m via Base Monitor:** Open your **Base Monitor** and click **`VIEW`** (**`VER`** in Spanish) on any active UAV/UGV to establish a direct RF link up to **`256m`** away.
+3. **Bypass Hills with RF Repeaters:** Place **RF Repeater Masts** on high ground (`128m` relay hops) so terrain occlusion does not drop your link.
+4. **Fly & Recharge:** Enter zero-FPS-loss FPV with **`V`**, toggle altitude lock with Auto-Hover (**`H`**), switch thermal view as needed, and return to a **Drone Dock Pad** for automatic RTH recharging.
 
 ---
 

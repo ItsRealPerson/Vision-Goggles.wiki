@@ -6,6 +6,9 @@ Bienvenido a la guía completa para jugadores de **Vision Goggles v2.0.0** para 
 
 > **Referencia dentro del juego:** Puedes craftear el **Manual Táctico de Campo** (`Libro + Panel de Cristal + Pepita de Hierro`) en cualquier momento para consultar todas las gafas, módulos, modos de linterna y controles directamente en el juego en 16 idiomas.
 
+### Índice Rápido
+1. [Instalación y Requisitos](#1-instalación-y-requisitos) · 2. [Familia de Gafas](#2-familia-de-gafas) · 3. [Módulos](#3-módulos-10-módulos-activos-de-hardware-y-utilidad) · 4. [Linterna Táctica](#4-linterna-táctica-y-modos-de-haz) · 5. [Estación de Modificación](#5-estación-de-modificación-banco-de-trabajo-3d) · 6. [Baterías](#6-baterías-y-gestión-de-energía) · 7. [Controles](#7-controles-y-teclas) · 8. [Compatibilidad](#8-compatibilidad-sodium-embeddium-xenon-iris-y-oculus) · 9. [Configuración](#9-configuración) · 10. [Flujos Prácticos y Presets `/vglights`](#10-flujos-prácticos-y-presets-vglights)
+
 ---
 
 ## 1. Instalación y Requisitos
@@ -130,3 +133,27 @@ La configuración se divide en **Visuales de Cliente** (local) y **Balance de Se
 
 - **Config de Cliente:** Tema de color de fósforo NVG (*Verde*, *Blanco*, *Cian*), mostrar coordenadas, saturación, contador de oxígeno y aviso de durabilidad baja.
 - **Config Común / Servidor:** Duración de batería por modo, `batteryDrainMultiplier`, `batteryStandbyDrain`, `batteryExpansionMultiplier`, `solarChargeRate`, `extraBatteryItems`, `gogglesDurability`, `damageTransferRatio`, alcance/intensidad de glare NVG, `maxSimultaneousFlashlights` y ranuras `modularMaxModules` (`2`) / `proModularMaxModules` (`4`).
+
+---
+
+## 10. Flujos Prácticos y Presets `/vglights`
+
+### Flujo A: Tus Primeros 5 Minutos (Del Banco a Gafas Pro Modulares)
+1. Craftea y coloca la **Estación de Modificación** (`modification_station`).
+2. Abre la pestaña **Ensamblar**, selecciona **Gafas Modulares**, haz **Clic Izquierdo** en cada ingrediente para colocarlo en el tapete 3D y pulsa **Ensamblar** (animación de `3.0s`).
+3. Cambia a la pestaña **Modificar / Reparar** e instala un **Módulo NVG** + **Módulo de Linterna** (o **Módulo de Zoom**).
+4. Mantén **Clic Derecho** para equipar las gafas, toca **`N`** para bajar el visor y mantén **`N`** para abrir la **Rueda Radial Táctica** y alternar modos o usar la **Recarga Inteligente**.
+5. Más adelante, mejora **Gafas Modulares → Gafas Pro Modulares** en la Estación para desbloquear **4 ranuras de módulos** conservando todos los módulos NBT instalados.
+
+### Flujo B: Probar e Inspeccionar Luces Dinámicas con `/vglights`
+`vision_core` incluye el comando cliente `/vglights <cantidad> [modo]` (`0` a `128` focos simultáneos, hasta 24 conos volumétricos y atlas de sombras PCF 4×4):
+
+| Comando Preset | Patrón Visual | Uso Recomendado |
+| :--- | :--- | :--- |
+| `/vglights 16 grid` | Cuadrícula aérea `4×4` con colores contrastados | Comprobar nitidez de sombras y separación cromática |
+| `/vglights 12 sweep` | Torres de reflectores giratorios (`32m` de alcance) | Probar sombras dinámicas y haces volumétricos |
+| `/vglights 24 concert` | Focos neón cruzados hacia el cielo desde el suelo | Demostración nocturna de haces volumétricos |
+| `/vglights 16 convoy` | Convoy orbital de vehículos con doble faro (`24m`) | Probar interpolación de faros de vehículos en movimiento |
+| `/vglights 12 ring` | Anillo perimetral de focos alrededor del jugador | Comprobación rápida de iluminación 360° |
+| `/vglights 32 random` | Focos aleatorios deterministas (`12–24m`) | Prueba de estrés para GPU / Embeddium / Sodium |
+| `/vglights 0` | Apaga todos los focos de prueba | Limpiar la escena al instante |
