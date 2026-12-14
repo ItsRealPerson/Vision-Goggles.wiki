@@ -132,10 +132,12 @@ Motor genérico desacoplado de bloques o paquetes de red específicos, identific
   - `onEntitiesReceived(long|Object key, byte[] rawBytes)`
   - `getTextureId(long|Object key [, int w, int h])` / `getTextureAspect(long|Object key)`
   - `renderPending(Minecraft mc)` / `hasPendingWork()` / `pruneStale()` / `clear()`
-- **`CoreFeedManager` (Cliente):** Gestor de FBOs (`MAX_FEEDS = 16`, `WIDTH = 256`, `HEIGHT = 144`, `FEED_FOV_DEG = 70.0`) y planificador *round-robin* por `System.nanoTime()` con degradación automática si FPS < 30 y enrutamiento automático a `RemoteSceneRenderer` cuando Iris/Oculus está activo.
+- **`CoreFeedManager` (Cliente):** Gestor de FBOs (`MAX_FEEDS = 16`, `WIDTH = 256`, `HEIGHT = 144`, `FEED_FOV_DEG = 70.0`) y planificador *round-robin* por `System.nanoTime()` con degradación automática si FPS < 30, enrutamiento automático a `RemoteSceneRenderer` cuando Iris/Oculus está activo, omisión de feeds no nativos en el planificador de captura nativa y enlace de `GL_READ_FRAMEBUFFER` tras la asignación del target con registro de errores.
   - `setNativeCaptureHandler(NativeCaptureHandler)`
   - `touch(long|Object displayKey, long|Object sourceKey, Vec3 displayWorldPos, ...)` / `release(long|Object displayKey)`
   - `clientTick(Minecraft)` / `renderPendingCapture(Minecraft)` / `blitMainTargetToFeeds(Minecraft, List<FeedTarget>, long)` / `clear()`
+
+> **Nota de empaquetado:** `core-forge` incluye un `pack.mcmeta` válido (`pack_format = 15`) para evitar avisos de `ResourcePackInfo` al cargar `vision_core` en Forge.
 
 ### 3.4. Sandbox LuaJ y `ClientSuppression`
 

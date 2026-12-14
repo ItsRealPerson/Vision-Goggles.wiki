@@ -132,10 +132,12 @@ Generic engine decoupled from specific blocks or networking, keyed by `long feed
   - `onEntitiesReceived(long|Object key, byte[] rawBytes)`
   - `getTextureId(long|Object key [, int w, int h])` / `getTextureAspect(long|Object key)`
   - `renderPending(Minecraft mc)` / `hasPendingWork()` / `pruneStale()` / `clear()`
-- **`CoreFeedManager` (Client):** FBO lifecycle manager (`MAX_FEEDS = 16`, `WIDTH = 256`, `HEIGHT = 144`, `FEED_FOV_DEG = 70.0`) and `System.nanoTime()` round-robin scheduler with automatic low-FPS throttling (< 30 FPS) and automatic Iris/Oculus routing to `RemoteSceneRenderer`.
+- **`CoreFeedManager` (Client):** FBO lifecycle manager (`MAX_FEEDS = 16`, `WIDTH = 256`, `HEIGHT = 144`, `FEED_FOV_DEG = 70.0`) and `System.nanoTime()` round-robin scheduler with automatic low-FPS throttling (< 30 FPS), automatic Iris/Oculus routing to `RemoteSceneRenderer`, skipping of non-native feeds in the native capture scheduler, and post-allocation `GL_READ_FRAMEBUFFER` binding with error logging.
   - `setNativeCaptureHandler(NativeCaptureHandler)`
   - `touch(long|Object displayKey, long|Object sourceKey, Vec3 displayWorldPos, ...)` / `release(long|Object displayKey)`
   - `clientTick(Minecraft)` / `renderPendingCapture(Minecraft)` / `blitMainTargetToFeeds(Minecraft, List<FeedTarget>, long)` / `clear()`
+
+> **Packaging note:** `core-forge` ships a valid `pack.mcmeta` (`pack_format = 15`) so Forge loads `vision_core` without `ResourcePackInfo` warnings.
 
 ### 3.4. LuaJ Sandbox & `ClientSuppression`
 
