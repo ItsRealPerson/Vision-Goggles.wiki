@@ -63,3 +63,6 @@ Vigilancia ISR, redes CCTV remotas, enlace de datos AR Lattice OS y micro-drones
 
 - **Obligatorias:** `vision_core` (`>= 2.0.0`), `vision_goggles` (`>= 2.0.0`), Architectury API (`>= 9.2.14`), GeckoLib 4 (`>= 4.4`), Cloth Config y Curios (Forge) / Fabric API + Accessories (Fabric).
 - **Opcionales:** TaCZ (miras/supresor IR y daño balístico a cámaras), Embeddium/Sodium, Iris/Oculus.
+
+> [!WARNING]
+> **Oculus / Iris Shaders:** Con un shaderpack activo existen problemas no solo con la **linterna/iluminación dinámica**, sino también con el **humo volumétrico 3D de las granadas** (`IR & Ballistics` / `vision_core`) y el **shader/visor del dron UAV y del UGV** (`EagleEye & Drones`).

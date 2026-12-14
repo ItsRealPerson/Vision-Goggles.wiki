@@ -49,7 +49,7 @@
 
 ### Soporte Universal Sodium `0.5` / `0.6`, Embeddium, Xenon y Rubidium
 - `SodiumShaderPatcher`, `SodiumFlashlightUniforms` y `ReflectiveSodiumShadowBackend` parchean dinámicamente los shaders de chunks y renderizan sombras de terreno en **Sodium 0.5, Sodium 0.6, Embeddium, Xenon y Rubidium**, con fallback automático a `VanillaTerrainShadowBackend`.
-- `IrisCompat` detecta shaderpacks activos de **Iris / Oculus** para evitar crashes en `ExtendedShader` y aplica suavizado `3×3` anti-TAA en modo Térmico.
+- `IrisCompat` detecta shaderpacks activos de **Iris / Oculus** para evitar crashes en `ExtendedShader` y aplica suavizado `3×3` anti-TAA en modo Térmico. *(Nota: con un shaderpack activo siguen fallando la linterna/iluminación dinámica, el humo volumétrico 3D de las granadas en `IR & Ballistics` / `vision_core` y el shader/visor del dron UAV y del UGV en `EagleEye & Drones`.)*
 
 ### Máscara Térmica FBO Aislada (`ThermalMask`)
 - **v1.0** dependía de color-keying sobre el framebuffer principal, generando artefactos en agua/cristal y fugas tipo X-Ray.

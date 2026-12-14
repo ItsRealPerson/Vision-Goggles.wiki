@@ -63,3 +63,6 @@ Tactical ISR surveillance, remote CCTV networks, Lattice OS AR data-link, and FP
 
 - **Required:** `vision_core` (`>= 2.0.0`), `vision_goggles` (`>= 2.0.0`), Architectury API (`>= 9.2.14`), GeckoLib 4 (`>= 4.4`), Cloth Config, and Curios (Forge) / Fabric API + Accessories (Fabric).
 - **Optional:** TaCZ (for IR scopes/suppressor & gunfire camera damage), Embeddium/Sodium, Iris/Oculus.
+
+> [!WARNING]
+> **Oculus / Iris Shaders:** Active shaderpacks cause issues not only with the **dynamic flashlight/lighting**, but also with **3D volumetric grenade smoke** (`IR & Ballistics` / `vision_core`) and **UAV drone / UGV visor shaders** (`EagleEye & Drones`).

@@ -22,6 +22,9 @@ Welcome to the official **Vision Goggles** wiki!
 | **IR & Ballistics Addon** *(IR smoke, flashbang, EMP, TaCZ scopes)* | ✅ Required | ✅ Required | ✅ `vision_tactical` | Same as Base + optional TaCZ |
 | **EagleEye & Drones Addon** *(CCTV walls, Base Monitor, UAV/UGV)* | ✅ Required | ✅ Required | ✅ `vision_tactical_eagleeye` | Same as Base + optional TaCZ |
 
+> [!WARNING]
+> **Oculus / Iris Shaders:** Active shaderpacks do not only break the **dynamic flashlight/lighting**—they also cause issues with **3D volumetric grenade smoke** (`IR & Ballistics` / `vision_core`) and **UAV drone / UGV visor shaders** (`EagleEye & Drones`). Core vision modes remain crash-safe.
+
 ### Quick Index by Role
 
 - **Players:**
@@ -50,6 +53,9 @@ Welcome to the official **Vision Goggles** wiki!
 | **Vision Goggles Base** *(gafas, módulos, linterna, HUD Lua)* | ✅ Obligatorio | ✅ Obligatorio | — | Architectury, Cloth Config, GeckoLib 4, Curios *(Forge)* / Accessories *(Fabric)* |
 | **Addon IR & Ballistics** *(humo IR, flashbang, EMP, miras TaCZ)* | ✅ Obligatorio | ✅ Obligatorio | ✅ `vision_tactical` | Mismas que Base + TaCZ opcional |
 | **Addon EagleEye & Drones** *(muros CCTV, Base Monitor, UAV/UGV)* | ✅ Obligatorio | ✅ Obligatorio | ✅ `vision_tactical_eagleeye` | Mismas que Base + TaCZ opcional |
+
+> [!WARNING]
+> **Oculus / Iris Shaders:** Los shaderpacks activos no solo afectan a la **linterna/iluminación dinámica**, sino también al **humo volumétrico 3D de las granadas** (`IR & Ballistics` / `vision_core`) y al **shader/visor del dron UAV y del UGV** (`EagleEye & Drones`). Los modos de visión base evitan crashes.
 
 ### Índice Rápido por Rol
 

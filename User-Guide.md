@@ -123,7 +123,7 @@ All keybinds can be remapped in Minecraft's **Controls → Vision Goggles** menu
 - **JEI (Just Enough Items):** Dedicated *Assemble* and *Modify* recipe categories with live NBT previews.
 - **Iris / Oculus Shaderpacks:**
   - Vision modes (`NVG`, `Thermal`, `Biometric`, `Hydro`) automatically detect active shaderpacks (`IrisCompat`) and apply crash-safe bypasses + `3×3` anti-TAA smoothing in Thermal mode.
-  - **Limitation:** The **Dynamic Flashlight** (Tactical Flashlight & Flashlight Module world-space shadows/lighting) does **not** function normally while an Iris/Oculus shaderpack is active.
+  - **Limitations:** While an Iris/Oculus shaderpack is active, incompatibilities affect not only the **Dynamic Flashlight / dynamic lighting** (world-space spotlights & shadows), but also **3D volumetric grenade smoke** (`IR & Ballistics` / `vision_core`) and **UAV drone / UGV visor shaders** (`EagleEye & Drones`).
 
 ---
 

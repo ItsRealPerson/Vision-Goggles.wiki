@@ -123,7 +123,7 @@ Todas las teclas se pueden reasignar en **Controles → Vision Goggles**.
 - **JEI (Just Enough Items):** Categorías dedicadas de *Ensamblaje* y *Modificación* con vista previa NBT en vivo.
 - **Shaderpacks de Iris / Oculus:**
   - Los modos de visión (`NVG`, `Térmico`, `Biométrico`, `Hidro`) detectan automáticamente shaderpacks activos (`IrisCompat`) aplicando bypasses seguros contra crashes y suavizado `3×3` anti-TAA en modo Térmico.
-  - **Limitación:** La **Linterna Dinámica** (Linterna Táctica y Módulo de Linterna con sombras/iluminación world-space) **no funciona** normalmente mientras un shaderpack de Iris/Oculus está activo.
+  - **Limitaciones:** Con un shaderpack de Iris/Oculus activo, las incompatibilidades no afectan solo a la **Linterna / iluminación dinámica** (focos y sombras world-space), sino también al **humo volumétrico 3D de las granadas** (`IR & Ballistics` / `vision_core`) y al **shader/visor del dron UAV y del UGV** (`EagleEye & Drones`).
 
 ---
 
