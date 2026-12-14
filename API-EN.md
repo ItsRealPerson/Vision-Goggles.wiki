@@ -190,6 +190,7 @@ Allows an external mod to enable a full-screen optical mode or clip it to a circ
 | `registerFrameLightEmitter(Consumer<Float> emitter)` | `emitter`: callback receiving `partialTick` | `void` | Registers a per-frame emitter invoked right after `FlashlightUniforms.beginUpdate(...)`. Recommended for exact per-frame interpolation. |
 | `emitInfraredSpot(Vector3f worldPos, Vector3f direction, Vector3f rgbColor, float beamAngleRad, float range, float intensity)` | `worldPos`: world origin<br>`direction`: direction<br>`rgbColor`: linear RGB color<br>`beamAngleRad`: beam angle in radians<br>`range`: range in blocks<br>`intensity`: intensity | `void` | Emits a collimated infrared beam visible **only when `isNightVisionActive()` is `true`**. Raycasts against solid blocks to clamp range. If called outside `registerFrameLightEmitter`, it is queued for the next frame. |
 | `emitCustomSpot(Vector3f relPos, Vector3f dir, Vector3f color, float coneInner, float coneOuter, float range, float intensity)` | `relPos`: camera-relative position<br>`dir`: normalized direction<br>`color`: linear RGB<br>`coneInner`: cosine of outer penumbra edge<br>`coneOuter`: cosine of inner core<br>`range`: range<br>`intensity`: intensity | `void` | Emits a visible custom spotlight directly into `FlashlightUniforms` (public equivalent of `FlashlightUniforms.addCustomSpot`). |
+| `emitVehicleBeam(Vec3 pos, Vec3 dir, float range, float outerDegrees, float r, float g, float b, float intensity)` | `pos`: world-space origin<br>`dir`: world-space direction (auto-normalized)<br>`range`: reach in blocks (`1–64m`)<br>`outerDegrees`: outer cone half-angle in degrees (`5°–65°`)<br>`r, g, b`: linear RGB<br>`intensity`: intensity | `void` | One-line convenience helper for vehicle headlights: converts `pos` to camera-relative space and computes `cosOuter`/`cosInner` automatically. Ideal for **1 single wide & long beam** (1 spotlight slot and 1 shadow tile per vehicle). |
 | `pushFlashlightSuppression()` / `popFlashlightSuppression()` | — | `void` | Temporarily suppresses flashlight uniforms (`VisionFlashlightCount = 0`) for isolated offscreen passes (e.g., CCTV cameras). Always pair in a `try / finally` block. |
 | `isFlashlightRenderingSuppressed()` | — | `boolean` | Returns `true` while flashlight suppression is active. |
 
@@ -684,9 +685,79 @@ public final class CustomHudOverlayExample {
 }
 ```
 
-### 6.10. Vehicle Headlights (2 Simultaneous Spotlights — Left and Right)
+### 6.10. Vehicle Headlights (1 Wide & Long Beam, 2 Spotlights & Presets)
 
-Register a per-frame emitter via `VisionGogglesClientAPI.registerFrameLightEmitter(partialTick -> ...)` and call `VisionGogglesClientAPI.emitCustomSpot(...)` twice per vehicle (left and right headlights). Positions are interpolated with `entity.getPosition(partialTick)` and converted to camera-relative space (`worldPos - camPos`), with both beams pitched slightly downward to illuminate the road in a warm/xenon tint.
+Register a per-frame emitter via `VisionGogglesClientAPI.registerFrameLightEmitter(partialTick -> ...)` and interpolate the vehicle's position and rotation with `entity.getPosition(partialTick)` and `entity.getViewYRot(partialTick)`.
+
+#### Option A (Recommended — 1 Single Wide & Long Beam with `emitVehicleBeam`)
+
+For cars, jeeps, bikes, or convoys with multiple simultaneous vehicles, the cleanest and most efficient approach is emitting **1 single beam centered on the front of the vehicle** via `VisionGogglesClientAPI.emitVehicleBeam(...)` (`range = 50–55m`, `outerDegrees = 45°–52°`). It takes **world-space** `Vec3` coordinates, computes `cosOuter`/`cosInner` automatically from degrees, and consumes **only 1 spotlight slot and 1 shadow tile per vehicle**.
+
+```java
+package com.example.myaddon.client;
+
+import dev.itsrealperson.vision_goggles.api.VisionGogglesClientAPI;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Comparator;
+import java.util.List;
+
+public final class SingleBeamVehicleHeadlightExample {
+
+    private static final double MAX_SEARCH_RADIUS = 80.0;
+
+    public static void register() {
+        VisionGogglesClientAPI.registerFrameLightEmitter(SingleBeamVehicleHeadlightExample::emitNearbyVehicles);
+    }
+
+    private static void emitNearbyVehicles(float partialTick) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.gameRenderer == null || mc.gameRenderer.getMainCamera() == null) {
+            return;
+        }
+
+        Vec3 camPos = mc.gameRenderer.getMainCamera().getPosition();
+        AABB searchBox = new AABB(camPos, camPos).inflate(MAX_SEARCH_RADIUS);
+
+        List<Entity> vehicles = mc.level.getEntities((Entity) null, searchBox,
+                SingleBeamVehicleHeadlightExample::isVehicleWithHeadlightsOn);
+        vehicles.sort(Comparator.comparingDouble(e -> e.distanceToSqr(camPos)));
+
+        for (Entity vehicle : vehicles) {
+            Vec3 center = vehicle.getPosition(partialTick);
+            float yRot = vehicle.getViewYRot(partialTick);
+            float xRot = Mth.lerp(partialTick, vehicle.xRotO, vehicle.getXRot());
+
+            Vec3 forward = Vec3.directionFromRotation(xRot, yRot).normalize();
+            // Centered front bumper origin (+1.8m forward, +0.9m height)
+            Vec3 frontCenter = center.add(forward.scale(1.8)).add(0.0, 0.9, 0.0);
+            // Slightly pitched downward (+5° pitch) to illuminate the road ahead
+            Vec3 beamDir = Vec3.directionFromRotation(xRot + 5.0f, yRot);
+
+            // One-liner: 52m reach, 48° outer half-angle (96° full cone), warm/xenon tint
+            VisionGogglesClientAPI.emitVehicleBeam(
+                    frontCenter, beamDir,
+                    52.0f, 48.0f,
+                    1.0f, 0.94f, 0.82f,
+                    1.45f
+            );
+        }
+    }
+
+    private static boolean isVehicleWithHeadlightsOn(Entity entity) {
+        // Example: return entity instanceof MyVehicleEntity v && v.areHeadlightsEnabled();
+        return false;
+    }
+}
+```
+
+#### Option B (2 Simultaneous Spotlights — Left and Right for Trucks / Large Vehicles)
+
+When the vehicle is wide (trucks, armored vehicles, trains) and needs two physically separated light origins, call `VisionGogglesClientAPI.emitCustomSpot(...)` (or `emitVehicleBeam(...)` twice) for left and right headlights:
 
 ```java
 package com.example.myaddon.client;
@@ -782,5 +853,14 @@ public final class VehicleHeadlightsExample {
 }
 ```
 
-> **Note on dynamic `RGBA32F` pipeline and spotlight budgets:** Vision Goggles' dynamic lighting pipeline uses a `GL_RGBA32F` data texture (`6 × N` pixels on `GL_TEXTURE14`) with power-of-2 dynamic capacity and automatic distance prioritization (`FlashlightVisibility.maxActiveLights = 64` by default, shared across the player's flashlight, other players, IR beams, and `emitCustomSpot`), with up to **6 volumetric beams** and **4 real-time shadow-casting spotlights** (2×2 atlas). Sorting vehicles by distance to the camera and capping the search radius remains good practice to minimize CPU work and ensure shadow/volumetric priority in dense scenes.
+#### Option C — Recommended Vehicle Headlight Presets Table
+
+| Headlight Mode | API Method | Range (`range`) | Half-Angle (`outerDegrees`) | Linear RGB Color | Intensity | Recommended Use |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **Low Beam** | `emitVehicleBeam` | `38.0f` | `48.0f` | `(1.00, 0.94, 0.84)` | `1.30f` | Urban / standard driving with wide road-shoulder coverage. |
+| **High Beam** | `emitVehicleBeam` | `58.0f` | `36.0f` | `(1.00, 0.98, 0.92)` | `1.65f` | Open highway and long-distance throw (up to `64.0f` max). |
+| **Amber Fog Lights** | `emitVehicleBeam` | `26.0f` | `56.0f` | `(1.00, 0.72, 0.25)` | `1.20f` | Very wide low-mounted cone for fog/rain (up to `65°` max). |
+| **Tactical Blackout IR** | `emitInfraredSpot` | `50.0f` | `42°` (`0.733f rad`) | `(0.65, 1.00, 0.65)` | `1.40f` | Stealth night driving: invisible to naked eye, visible only with **NVG** active. |
+
+> **Note on limits, shadows, and `RGBA32F` pipeline:** `emitVehicleBeam` safely supports up to **`64.0f` blocks of range** and **`65°` outer half-angle** (`cosOuter >= 0.42`, with shadow frustum FOV up to `135°` and shadow far plane up to `66m` without distortion). The dynamic lighting pipeline uses a `GL_RGBA32F` data texture (`10 × N` pixels on `GL_TEXTURE14`) with up to **128 active lights**, **24 volumetric beams**, and **16 real-time shadow-casting spotlights** (4×4 atlas with sticky caching). Using **1 single wide & long beam** per vehicle doubles the number of vehicles that can cast shadows simultaneously in convoys.
 
