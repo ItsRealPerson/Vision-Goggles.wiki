@@ -1,6 +1,6 @@
 # Vision Goggles Wiki (v2.0.0)
 
-🌐 **English** | **Español**
+🌐 **English** | **Español** | **Official Downloads:** [Modrinth](https://modrinth.com/mod/vision-goggles) · [CurseForge (Official)](https://www.curseforge.com/minecraft/mc-mods/vision-goggles-was-taken/)
 
 > [!IMPORTANT]
 > **Version & Branch:** Documentation for **v2.0.0** on branch **`1.20.1`** (**Minecraft `1.20.1`** — Forge `47.4.16+` & Fabric `0.15.0+`, Java 17).
