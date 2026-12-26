@@ -3,8 +3,8 @@
 🌐 **English** | **Español**
 
 > [!IMPORTANT]
-> **Version & Branch:** Documentation for **v2.0.0** on branch **`refactor/vision-core-split`** (**Minecraft `1.20.1`** — Forge `47.4.16+` & Fabric `0.18.4+`, Java 17).
-> The shared engine (`vision_core:2.0.0`) is now decoupled from gameplay optics (`vision_goggles:2.0.0`).
+> **Version & Branch:** Documentation for **v2.0.0** on branch **`1.20.1`** (**Minecraft `1.20.1`** — Forge `47.4.16+` & Fabric `0.15.0+`, Java 17).
+> The shared engine (`vision_core:1.0.0`) is now decoupled from gameplay optics (`vision_goggles:2.0.0`).
 
 ---
 
@@ -15,7 +15,7 @@ Welcome to the official **Vision Goggles** wiki!
 
 ### What Do You Need to Install?
 
-| Setup / Use Case | `vision_core` `2.0.0` | `vision_goggles` `2.0.0` | Addon JAR | Loader Dependencies |
+| Setup / Use Case | `vision_core` `1.0.0` | `vision_goggles` `2.0.0` | Addon JAR | Loader Dependencies |
 | :--- | :---: | :---: | :---: | :--- |
 | **Engine-only addon** *(vehicle headlights, 3D smoke, CCTV, Lua)* | ✅ Required | ❌ Optional | Your mod | Architectury API (+ Fabric API on Fabric) |
 | **Base Vision Goggles** *(goggles, modules, flashlight, Lua HUD)* | ✅ Required | ✅ Required | — | Architectury, Cloth Config, GeckoLib 4, Curios *(Forge)* / Accessories *(Fabric)* |
@@ -47,7 +47,7 @@ Welcome to the official **Vision Goggles** wiki!
 
 ### ¿Qué Necesitas Instalar?
 
-| Escenario / Uso | `vision_core` `2.0.0` | `vision_goggles` `2.0.0` | JAR del Addon | Dependencias del Loader |
+| Escenario / Uso | `vision_core` `1.0.0` | `vision_goggles` `2.0.0` | JAR del Addon | Dependencias del Loader |
 | :--- | :---: | :---: | :---: | :--- |
 | **Addon solo de motor** *(faros de vehículos, humo 3D, CCTV, Lua)* | ✅ Obligatorio | ❌ Opcional | Tu mod | Architectury API (+ Fabric API en Fabric) |
 | **Vision Goggles Base** *(gafas, módulos, linterna, HUD Lua)* | ✅ Obligatorio | ✅ Obligatorio | — | Architectury, Cloth Config, GeckoLib 4, Curios *(Forge)* / Accessories *(Fabric)* |

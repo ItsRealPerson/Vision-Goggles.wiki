@@ -5,15 +5,15 @@
 **Vision Goggles v2.0.0** es una evolución arquitectónica completa respecto a `1.0.0` para Minecraft `1.20.1` (`Forge` y `Fabric`), pasando de un mod básico de shaders post-proceso a una plataforma integral de óptica táctica, iluminación dinámica, ensamblaje 3D y scripting Lua.
 
 > [!IMPORTANT]
-> **Arquitectura Modular (`refactor/vision-core-split`):** En la rama `refactor/vision-core-split`, el motor gráfico/iluminación, el humo volumétrico 3D, el motor CCTV remoto y el sandbox LuaJ se empaquetan en **`vision_core` `2.0.0`** (independiente), mientras que las gafas, módulos, batería, visión térmica y HUD permanecen en **`vision_goggles` `2.0.0`**.
+> **Arquitectura Modular (`1.20.1`):** En la rama `1.20.1`, el motor gráfico/iluminación, el humo volumétrico 3D, el motor CCTV remoto y el sandbox LuaJ se empaquetan en **`vision_core` `1.0.0`** (independiente), mientras que las gafas, módulos, batería, visión térmica y HUD permanecen en **`vision_goggles` `2.0.0`**.
 
 ---
 
 ## 1. Tabla Comparativa Rápida
 
-| Característica / Subsistema | Vision Goggles `v1.0.0` | Vision Goggles `v2.0.0` (`+ vision_core 2.0.0`) |
+| Característica / Subsistema | Vision Goggles `v1.0.0` | Vision Goggles `v2.0.0` (`+ vision_core 1.0.0`) |
 |---|---|---|
-| **Arquitectura** | Mod monolítico único (`52` clases) | **Split modular (`refactor/vision-core-split`)**: motor **`vision_core` `2.0.0`** + **`vision_goggles` `2.0.0`** |
+| **Arquitectura** | Mod monolítico único (`52` clases) | **Split modular (`1.20.1`)**: motor **`vision_core` `1.0.0`** + **`vision_goggles` `2.0.0`** |
 | **Motor de Iluminación Dinámica** | Arrays de uniforms limitados / haz simple | **Textura de datos `GL_RGBA32F` (`10×N`, `GL_TEXTURE14`)** para **128 luces dinámicas** y **24 conos volumétricos** + `emitVehicleBeam` |
 | **Óptica y Volumetría de Linterna** | Cono plano básico | **Cookie óptica (`GL_TEXTURE12`)** + **Haces Volumétricos 3D** (jitter IGN, difuso wrap-Lambert N·L) + Estrobo `10 Hz` |
 | **Sombras en Tiempo Real** | Ninguna | **Atlas de Sombras `4×4` (16 shadow maps)** con **Hardware PCF (`sampler2DShadow`)**, Poisson 8-tap / PCSS 4-tap, **sticky tiles**, culling AABB exacto y presupuesto dinámico por FPS |
@@ -32,7 +32,7 @@
 
 ## 2. Desglose Técnico Detallado
 
-### Split Modular (`vision_core` 2.0.0 — rama `refactor/vision-core-split`)
+### Split Modular (`vision_core` 1.0.0 — rama `1.20.1`)
 - Los subsistemas reutilizables de renderizado y scripting se extrajeron al módulo independiente **`vision_core`** (con `pack.mcmeta` en `core-forge` para evitar avisos `ResourcePackInfo`):
   - **Iluminación Dinámica y Atlas de Sombras `4×4`** (`FlashlightUniforms`, `VisionShadowMapRenderer`, `SodiumShaderPatcher`).
   - **Motor de Humo Volumétrico 3D** (`CoreSmokeSimulator` — núcleo 100% opaco, lightmap real de Minecraft, oclusión térmica/visual).
@@ -56,7 +56,7 @@
 - **v2.0** renderiza entidades vivas en un **FBO dedicado `ThermalMask`** (`ThermalEntityPainter`) con blit de profundidad hardware (`GL_DEPTH_BUFFER_BIT`), oclusión de mano/arma en 1ª persona (`occludeFirstPersonHand`), sombreado 3D Fresnel + altura mundial, tags de aislamiento térmico para armaduras Vanilla (`thermal_insulation_{low,medium,high,full}`) y calor progresivo de cañón (`GunHeatTracker`).
 
 ### Sandbox LuaJ 3.0.1 y Sincronización Autoritativa Multijugador
-- Reubicado en `dev.itsrealperson.vision_core.shadow.org.luaj` (en `refactor/vision-core-split`) para evitar conflictos de paquetes en modpacks.
+- Reubicado en `dev.itsrealperson.vision_core.shadow.org.luaj` (en `1.20.1`) para evitar conflictos de paquetes en modpacks.
 - Protegido por `SandboxedDebugLib` (cuota de `100,000` instrucciones), límites anti-ReDoS (`MAX_PATTERN_SUBJECT = 128`, `MAX_PATTERN_LENGTH = 32`, `MAX_PATTERN_QUANTIFIERS = 2`, `string.rep <= 64 KB`), `string.format` acotado con `Locale.ROOT`, `LuaWorldScanner` (`world.worldToScreen`, `e.thermal_visible`), `LuaHudCanvas` y **6 scripts tácticos incluidos**.
 - **Sincronización Autoritativa Servidor→Cliente:** Paquete GZIP `SyncLuaScriptsPacket` (límite 2 MB), `/vg upload <archivo.lua>` (OP 2+, sanitización de nombres, tope 64 KB) y consentimiento de cliente (`acceptServerLuaScripts`).
 

@@ -1,8 +1,8 @@
 [Español](API) | 🌐 **English**
 
 > [!IMPORTANT]
-> **Branch `refactor/vision-core-split` (`vision_core` 2.0.0 + `vision_goggles` 2.0.0)**
-> This documentation reflects the modular architecture on branch **`refactor/vision-core-split`**, where the graphics engine, dynamic lighting, 3D volumetric smoke, remote CCTV, and LuaJ sandbox live in standalone **`vision_core`**, while goggles, modules, battery, thermal vision, and HUD remain in **`vision_goggles`**.
+> **Branch `1.20.1` (`vision_core` 1.0.0 + `vision_goggles` 2.0.0)**
+> This documentation reflects the modular architecture on branch **`1.20.1`**, where the graphics engine, dynamic lighting, 3D volumetric smoke, remote CCTV, and LuaJ sandbox live in standalone **`vision_core`**, while goggles, modules, battery, thermal vision, and HUD remain in **`vision_goggles`**.
 
 # Vision Core & Vision Goggles — API Documentation (v2.0.0)
 
@@ -32,9 +32,9 @@ Technical reference for addon and satellite mod authors on **Minecraft 1.20.1** 
 
 ## 1. Gradle Setup & Mod Descriptors
 
-Publish both artifacts to `mavenLocal()` by running `./gradlew build publishToMavenLocal` in the `Vision Goggles` repository on branch `refactor/vision-core-split`.
+Publish both artifacts to `mavenLocal()` by running `./gradlew build publishToMavenLocal` in the `Vision Goggles` repository on branch `1.20.1`.
 
-- **Requirements:** Minecraft `1.20.1`, Java `17`, Forge `47.4.16+` / Fabric Loader `0.18.4+` (Architectury `9.2.14`).
+- **Requirements:** Minecraft `1.20.1`, Java `17`, Forge `47.4.16+` / Fabric Loader `0.15.0+` (Architectury `9.2.14`).
 - **Choose your dependency scope:**
   - **Engine only** *(lighting, 3D smoke, CCTV, Lua)*: depend only on `vision-core-*` (`vision_goggles` is **not** required).
   - **Engine + Goggles** *(thermal, EMP, HUD, modules, battery)*: depend on both `vision-core-*` and `vision-goggles-*`.
@@ -42,7 +42,7 @@ Publish both artifacts to `mavenLocal()` by running `./gradlew build publishToMa
 ### `gradle.properties`
 
 ```properties
-vision_core_version=2.0.0
+vision_core_version=1.0.0
 vision_goggles_version=2.0.0
 ```
 
@@ -92,7 +92,7 @@ dependencies {
 [[dependencies.my_addon]]
     modId = "vision_core"
     mandatory = true
-    versionRange = "[2.0.0,)"
+    versionRange = "[1.0.0,)"
     ordering = "AFTER"
     side = "BOTH"
 
@@ -107,7 +107,7 @@ dependencies {
 ```json
 // fabric.mod.json (omit "vision_goggles" if your mod only uses vision_core)
 "depends": {
-  "vision_core": ">=2.0.0",
+  "vision_core": ">=1.0.0",
   "vision_goggles": ">=2.0.0"
 }
 ```

@@ -21,7 +21,7 @@ Bienvenido a la guía completa para jugadores de **Vision Goggles v2.0.0** para 
 | **Integraciones Opcionales** | JEI, Embeddium / Xenon / Rubidium, Oculus | JEI, Sodium, Iris |
 
 1. Coloca las dependencias obligatorias de tu cargador en la carpeta `mods/`.
-2. Añade los `.jar` de **Vision Core `2.0.0`** (en compilaciones de la rama `refactor/vision-core-split`) y **Vision Goggles `2.0.0`** correspondientes (`forge` o `fabric`) en `mods/`.
+2. Añade los `.jar` de **Vision Core `1.0.0`** (en compilaciones de la rama `1.20.1`) y **Vision Goggles `2.0.0`** correspondientes (`forge` o `fabric`) en `mods/`.
 3. Inicia Minecraft `1.20.1`. Consulta **[Addons Oficiales](Addons-Oficiales)** para **IR & Ballistics** y **EagleEye & Drones**.
 
 ---

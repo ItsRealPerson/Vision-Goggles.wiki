@@ -5,15 +5,15 @@
 **Vision Goggles v2.0.0** is a ground-up architectural evolution of `1.0.0` for Minecraft `1.20.1` (`Forge` & `Fabric`), expanding from a simple post-processing shader mod into a full tactical optics, dynamic lighting, 3D assembly, and Lua scripting platform.
 
 > [!IMPORTANT]
-> **Modular Architecture (`refactor/vision-core-split`):** On branch `refactor/vision-core-split`, the graphics/lighting engine, 3D volumetric smoke, remote CCTV engine, and LuaJ sandbox are packaged as standalone **`vision_core` `2.0.0`**, while goggles, modules, battery, thermal vision, and HUD live in **`vision_goggles` `2.0.0`**.
+> **Modular Architecture (`1.20.1`):** On branch `1.20.1`, the graphics/lighting engine, 3D volumetric smoke, remote CCTV engine, and LuaJ sandbox are packaged as standalone **`vision_core` `1.0.0`**, while goggles, modules, battery, thermal vision, and HUD live in **`vision_goggles` `2.0.0`**.
 
 ---
 
 ## 1. At-a-Glance Comparison Table
 
-| Feature / Subsystem | Vision Goggles `v1.0.0` | Vision Goggles `v2.0.0` (`+ vision_core 2.0.0`) |
+| Feature / Subsystem | Vision Goggles `v1.0.0` | Vision Goggles `v2.0.0` (`+ vision_core 1.0.0`) |
 |---|---|---|
-| **Architecture** | Monolithic single mod (`52` classes) | **Modular split (`refactor/vision-core-split`)**: standalone **`vision_core` `2.0.0`** engine + **`vision_goggles` `2.0.0`** |
+| **Architecture** | Monolithic single mod (`52` classes) | **Modular split (`1.20.1`)**: standalone **`vision_core` `1.0.0`** engine + **`vision_goggles` `2.0.0`** |
 | **Dynamic Lighting Engine** | Basic single-beam / legacy uniform arrays | **`GL_RGBA32F` light-data texture (`10×N`, `GL_TEXTURE14`)** supporting **128 dynamic lights** & **24 volumetric cones** + `emitVehicleBeam` |
 | **Flashlight Optics & Volumetrics** | Flat cone falloff | **Optical Cookie (`GL_TEXTURE12`)** + **3D Volumetric Beams** (IGN jitter, wrap-Lambert N·L diffuse) + `10 Hz` Strobe |
 | **Real-Time Shadows** | None | **`4×4` Shadow Map Atlas (16 shadow maps)** with **Hardware PCF (`sampler2DShadow`)**, 8-tap Poisson / 4-tap PCSS blocker search, **sticky tiles**, exact cone AABB culling & FPS-scaled tile budget |
@@ -32,7 +32,7 @@
 
 ## 2. Detailed Technical Breakdown
 
-### Modular Split (`vision_core` 2.0.0 — branch `refactor/vision-core-split`)
+### Modular Split (`vision_core` 1.0.0 — branch `1.20.1`)
 - Reusable rendering and scripting systems were extracted into standalone **`vision_core`** (with `pack.mcmeta` in `core-forge` to eliminate `ResourcePackInfo` warnings):
   - **Dynamic Lighting & `4×4` Shadow Atlas** (`FlashlightUniforms`, `VisionShadowMapRenderer`, `SodiumShaderPatcher`).
   - **3D Volumetric Smoke Engine** (`CoreSmokeSimulator` — 100%-opaque core, real Minecraft lightmap, thermal/LOS occlusion).
@@ -56,7 +56,7 @@
 - **v2.0** renders living entities into a dedicated offscreen **`ThermalMask` FBO** (`ThermalEntityPainter`) with hardware depth-buffer blitting (`GL_DEPTH_BUFFER_BIT`), first-person weapon/hand occlusion (`occludeFirstPersonHand`), world-up 3D height + Fresnel shading, tiered Vanilla armor insulation tags (`thermal_insulation_{low,medium,high,full}`), and progressive gun barrel heat (`GunHeatTracker`).
 
 ### Sandboxed LuaJ 3.0.1 & Authoritative Multiplayer Sync
-- Relocated under `dev.itsrealperson.vision_core.shadow.org.luaj` (on `refactor/vision-core-split`) to prevent modpack split-package conflicts.
+- Relocated under `dev.itsrealperson.vision_core.shadow.org.luaj` (on `1.20.1`) to prevent modpack split-package conflicts.
 - Protected by `SandboxedDebugLib` (`100,000` instruction quota), anti-ReDoS pattern/string limits (`MAX_PATTERN_SUBJECT = 128`, `MAX_PATTERN_LENGTH = 32`, `MAX_PATTERN_QUANTIFIERS = 2`, `string.rep <= 64 KB`), bounded `Locale.ROOT` `string.format`, `LuaWorldScanner` (`world.worldToScreen`, `e.thermal_visible`), `LuaHudCanvas`, and **6 bundled tactical scripts**.
 - **Server-Authoritative Sync:** GZIP-compressed `SyncLuaScriptsPacket` (2 MB cap), `/vg upload <file.lua>` (OP 2+, sanitized filenames, 64 KB cap), and client opt-in (`acceptServerLuaScripts`).
 
